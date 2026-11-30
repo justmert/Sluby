@@ -34,7 +34,7 @@ docker compose logs backend | grep "setup code"
 
 Open `http://localhost:8080` and create the first admin with the setup code. Then click **Upload video**, drop in a video file and click **Start upload**. The server converts it and stores it on Sia; once the file row shows a check mark, click the title and press play.
 
-The [quickstart](./docs/content/docs/self-hosting/index.mdx) walks through each step from `git clone` to playing and sharing the video, and [Run in production](./docs/content/docs/self-hosting/production.mdx) adds a domain and TLS.
+The [quickstart](./docs/content/docs/self-hosting/index.mdx) walks through each step from `git clone` to playing and sharing the video, [Run on the Zen testnet](./docs/content/docs/self-hosting/zen-testnet.mdx) does the same with your own indexer on Sia's testnet, and [Run in production](./docs/content/docs/self-hosting/production.mdx) adds a domain and TLS.
 
 ## Documentation
 

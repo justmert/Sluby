@@ -76,3 +76,6 @@ packages/*/NOTICE
 docs/public/skills/*.zip
 # written by next dev for coding agents (after the docs/**/*.md exception)
 docs/AGENTS.md
+
+# the zen testnet indexd config holds its recovery phrase and passwords
+zen/indexd.yml

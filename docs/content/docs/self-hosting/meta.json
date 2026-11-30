@@ -5,6 +5,7 @@
   "pages": [
     "index",
     "sia-storage",
+    "zen-testnet",
     "production",
     "sign-in",
     "direct-playback",

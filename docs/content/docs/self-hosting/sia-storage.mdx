@@ -92,6 +92,8 @@ docker compose run --rm --no-deps backend node scripts/connect-indexer.mjs https
 
 The script prints `SIA_INDEXER_URL` with that URL; copy it into `.env` together with the app ID and key. Without an argument the script uses `SIA_INDEXER_URL` from `.env`, and `https://sia.storage` when that is empty.
 
+To run your own indexer on the Zen testnet, follow [Run on the Zen testnet](/self-hosting/zen-testnet).
+
 Set [`SIA_NETWORK`](/self-hosting/configuration#sia_network) to the network that indexer runs on, for example:
 
 ```bash title=".env"

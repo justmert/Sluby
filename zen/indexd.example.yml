@@ -1,0 +1,36 @@
+# indexd config for the zen testnet, read by docker-compose.sia.yml.
+# copy it to zen/indexd.yml (gitignored) and fill in the three values below.
+recoveryPhrase: <the 12 words printed by the seed command>
+autoOpenWebUI: false
+adminAPI:
+  address: :9980
+  password: <an admin password, at least 4 characters>
+applicationAPI:
+  address: :9982
+  # the one address the sluby backend and your browser both use to reach the
+  # application api. indexd checks it on every signed request, so it must be
+  # the same for both: the backend container resolves indexd itself, and a
+  # hosts file line (127.0.0.1 indexd) lets the browser on this machine
+  advertiseURL: http://indexd:9982
+syncer:
+  address: :9981
+  bootstrap: true
+consensus:
+  network: zen
+explorer:
+  enabled: true
+  url: https://api.siascan.com/zen
+log:
+  stdout:
+    enabled: true
+    level: info
+    format: human
+  file:
+    enabled: false
+database:
+  host: indexd-postgres
+  port: 5432
+  user: indexd
+  password: <the value of INDEXD_POSTGRES_PASSWORD in .env>
+  database: indexd
+  sslmode: disable
