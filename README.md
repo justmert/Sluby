@@ -17,7 +17,7 @@ Upload a video, and Sluby transcodes it into adaptive HLS, stores it on Sia, and
 
 ## Quick start
 
-You need Docker with the Compose plugin and an account on [sia.storage](https://sia.storage).
+You need Docker with the Compose plugin and a free account on [sia.storage](https://sia.storage), the hosted Sia indexer. Sign in to it in your browser first.
 
 ```bash
 git clone https://github.com/justmert/Sluby.git
@@ -32,7 +32,9 @@ docker compose up -d
 docker compose logs backend | grep "setup code"
 ```
 
-Open `http://localhost:8080` and create the first admin with the setup code. The [install guide](./docs/content/docs/self-hosting/index.mdx) explains each step, and [Run in production](./docs/content/docs/self-hosting/production.mdx) adds a domain and TLS.
+Open `http://localhost:8080` and create the first admin with the setup code. Then click **Upload video**, drop in a video file and click **Start upload**. The server converts it and stores it on Sia; once the file row shows a check mark, click the title and press play.
+
+The [quickstart](./docs/content/docs/self-hosting/index.mdx) walks through each step from `git clone` to playing and sharing the video, and [Run in production](./docs/content/docs/self-hosting/production.mdx) adds a domain and TLS.
 
 ## Documentation
 

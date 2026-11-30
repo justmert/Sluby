@@ -1,16 +1,18 @@
 ---
-title: Install Sluby
-description: Run Sluby on one machine with Docker Compose, connect it to Sia, and create the first admin.
+title: Quickstart
+description: From git clone to a video playing from Sia, on one machine with Docker Compose.
 ---
 
-This page takes you from an empty machine to a running Sluby server with the Studio open in your browser and your first admin account created. Everything runs in Docker Compose on one machine and listens on `http://localhost:8080`. To serve it on a domain with TLS afterwards, continue with [Run in production](/self-hosting/production).
+This page takes you from an empty machine to a video you uploaded playing in the Studio, stored on Sia under your own account. Everything runs in Docker Compose on one machine and listens on `http://localhost:8080`. To serve it on a domain with TLS afterwards, continue with [Run in production](/self-hosting/production).
+
+The steps, in order: create a sia.storage account, get the code, build, connect to Sia, start Sluby, create the first admin, upload a video, wait until it is ready, play it and share it.
 
 ## Requirements
 
 - Docker with the Docker Compose plugin (the `docker compose` command) and BuildKit. The backend image builds only with BuildKit.
 - An x86-64 (`amd64`) or ARM64 (`arm64`) processor. On ARM64 the backend image compiles the Sia storage module from source while it builds.
 - Git.
-- An account on [sia.storage](https://sia.storage), the hosted Sia indexer Sluby connects to by default.
+- A browser, and a short video file to upload (MP4, MOV, M4V, MKV, WebM or AVI). A clip of a few seconds is ready fastest.
 
 ## What runs
 
@@ -28,6 +30,13 @@ Only `web` is published, on `127.0.0.1:8080`. Data lives in the Docker volumes `
 ## Install
 
 <Steps>
+<Step>
+
+### Create a sia.storage account
+
+Sluby stores videos on Sia through an indexer, and [sia.storage](https://sia.storage) is the hosted one it connects to by default. Open [sia.storage](https://sia.storage), click **Get Started** and create an account. The free plan includes 50 GB. Stay signed in in this browser: you approve Sluby's connection here in a later step.
+
+</Step>
 <Step>
 
 ### Get the code
@@ -68,7 +77,7 @@ docker compose build
 docker compose run --rm --no-deps backend node scripts/connect-indexer.mjs
 ```
 
-The script prints a URL. Open it in the browser where you are signed in to sia.storage and approve the connection. The script then prints three lines:
+The script prints a URL and waits. Open the URL in the browser where you are signed in to sia.storage and approve the connection. The script continues on its own. The script then prints three lines:
 
 ```bash title=".env"
 SIA_INDEXER_URL=https://sia.storage
@@ -115,7 +124,41 @@ More about the setup code: [Set up sign-in](/self-hosting/sign-in).
 
 ### Create the first admin
 
-Open `http://localhost:8080`. It redirects to the Studio at `/studio`. Click **Set up the first admin**, then fill in **Setup code**, **Your name**, **Email** and **Password** (at least 10 characters) and click **Create admin account**. The Studio signs you in.
+Open `http://localhost:8080`. It redirects to the Studio at `/studio`, which opens on **Set up Sluby Studio** while the server has no admin. Fill in **Setup code**, **Your name**, **Email** and **Password** (at least 10 characters) and click **Create admin account**. The Studio signs you in.
+
+</Step>
+<Step>
+
+### Upload a video
+
+Click **Upload video** at the top of the sidebar. Drag your video file onto the box that reads **Drop video files here**, or click **Choose files**. Check the **Title**, leave **Who can watch** on **Public**, and click **Start upload**.
+
+The file row shows the upload's progress, then "File sent. Waiting for the server to confirm." More options, such as private videos and several files at once: [Upload a video](/studio/upload).
+
+</Step>
+<Step>
+
+### Wait until it is ready
+
+The server now converts the video into several qualities and stores them on Sia. The file row names each stage with a percentage: **Transcoding**, then **Storing on Sia**, then **Publishing**. You can leave the page; processing continues on the server.
+
+When the video is ready, the row turns into a check mark with the title as a link. A clip of a few seconds takes a few minutes, most of it storing on Sia. A longer video takes longer, because every quality is stored. If a stage fails, see [Follow processing and retry](/studio/processing).
+
+</Step>
+<Step>
+
+### Play it
+
+Click the title in the file row, or open **Videos** in the sidebar and click the video. Press play in the player at the top of the video page. The badge next to the **Quality** menu shows how the video reaches your browser; with this setup it reads **From Sia via this server**: the server reads the video from Sia and passes it on. To have browsers read most of the video straight from the Sia hosts, set up [Stream from Sia in the browser](/self-hosting/direct-playback).
+
+The **Storage** tab under the player shows how the video is stored on Sia: how many files, on how many hosts, in which countries ([See how a video is stored on Sia](/studio/storage)).
+
+</Step>
+<Step>
+
+### Share it
+
+Click **Copy embed code** next to the title and paste the iframe into any web page, or click the **Share** tab under the player for the watch page link and code for React and plain HTML. While the server listens only on `localhost`, those links work only on this machine; [Run in production](/self-hosting/production) puts it on a domain. More: [Share or embed a video](/studio/share).
 
 </Step>
 </Steps>
@@ -123,7 +166,6 @@ Open `http://localhost:8080`. It redirects to the Studio at `/studio`. Click **S
 ## Next steps
 
 <Cards>
-  <Card title="Upload a video" href="/studio/upload" />
   <Card title="Invite members" href="/studio/members" />
   <Card title="Run in production" href="/self-hosting/production" />
   <Card title="Set up sign-in" href="/self-hosting/sign-in" />
