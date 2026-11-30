@@ -60,6 +60,7 @@ reference-app/
 !CONTRIBUTING.md
 !packages/*/CHANGELOG.md
 !backend/vendor/README.md
+!.github/pull_request_template.md
 !docs/**/*.md
 sia/
 
