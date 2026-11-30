@@ -135,8 +135,8 @@ npm run test:browser --workspace=@sluby/player
 
 ## Pull requests
 
-- One focused change per pull request. Split unrelated fixes into their own.
-- Describe what changed, why, and how you tested it. Include screenshots for Studio changes.
+- One focused change per pull request. Split unrelated fixes into their own, and split a large feature into steps that each build, pass CI and can be reviewed on their own. Keep each one small enough to review in one sitting.
+- Fill in the pull request template: what changed and why, and **How to test** with numbered steps a reviewer can follow to see the change work (the commands to run, the page to open, what to click and what they should see). Include screenshots for Studio changes.
 - Commit messages are a short, plain, one-line summary of the change, like the ones already in `git log`.
 - Keep CI green. A reviewer merges once it is.
 
