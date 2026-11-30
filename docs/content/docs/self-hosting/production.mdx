@@ -5,7 +5,7 @@ description: Serve Sluby on your domain over HTTPS with the production override 
 
 This page puts your Sluby server on a public domain over HTTPS. The production override, `docker-compose.prod.yml`, adds Caddy in front of the stack, which gets and renews a TLS certificate for your domain. It also turns on the production checks, requires the secrets, and publishes nothing but ports 80 and 443.
 
-Install the stack first with [Install Sluby](/self-hosting) and connect it to Sia with [Connect Sia storage](/self-hosting/sia-storage). This page assumes the Sluby folder and its `.env`.
+Install the stack first with [Quickstart](/self-hosting) and connect it to Sia with [Connect Sia storage](/self-hosting/sia-storage). This page assumes the Sluby folder and its `.env`.
 
 ## Before you start
 
@@ -64,7 +64,7 @@ Use both `-f` files in every later `docker compose` command on this server, so C
 docker compose -f docker-compose.yml -f docker-compose.prod.yml logs backend | grep "setup code"
 ```
 
-Open `https://sluby.example.com/studio`, click **Set up the first admin** and enter the code. More on the setup code: [Create the first admin](/self-hosting/sign-in#create-the-first-admin).
+Open `https://sluby.example.com/studio`. It opens on **Set up Sluby Studio**; enter the code there. More on the setup code: [Create the first admin](/self-hosting/sign-in#create-the-first-admin).
 
 </Step>
 </Steps>

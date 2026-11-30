@@ -26,6 +26,7 @@ const sections: {
     body: 'Install Sluby on your server, connect Sia storage and run it in production.',
     icon: <Server className="size-5" />,
     links: [
+      ['/self-hosting', 'Quickstart: from git clone to a playing video'],
       ['/self-hosting/sia-storage', 'Connect Sia storage'],
       ['/self-hosting/production', 'Run in production'],
       ['/self-hosting/configuration', 'Configuration reference'],
