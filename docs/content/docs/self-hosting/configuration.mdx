@@ -151,12 +151,11 @@ Read by `docker-compose.prod.yml` and the `caddy` service. See [Run in productio
 | --------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | <span id="sia_storage_native">`SIA_STORAGE_NATIVE`</span> | unset   | Path, relative to `backend/vendor/`, of a custom-built Sia storage native module to put in the backend image instead of the standard one, for example `sia-storage-linux-x64-gnu/sia-storage.node`. The build fails when the file is missing. `backend/vendor/README.md` explains how to build one. |
 
-## Local indexer stack
+## Zen testnet indexer
 
-Read by `docker-compose.sia.yml`, which runs indexd, its own PostgreSQL, walletd and a CPU miner for the Zen testnet. It is separate from the Sluby stack.
+Read by `docker-compose.sia.yml`, which runs indexd and its own PostgreSQL on the Zen testnet. Setup: [Run on the Zen testnet](/self-hosting/zen-testnet).
 
-| Variable                                                              | Default | Description                                                      |
-| --------------------------------------------------------------------- | ------- | ---------------------------------------------------------------- |
-| <span id="indexd_postgres_password">`INDEXD_POSTGRES_PASSWORD`</span> | none    | Password of the `indexd` user in the indexer's own PostgreSQL.   |
-| <span id="walletd_api_password">`WALLETD_API_PASSWORD`</span>         | `1234`  | API password of walletd, which the miner uses.                   |
-| <span id="miner_address">`MINER_ADDRESS`</span>                       | none    | Wallet address the miner pays out to: the indexd wallet address. |
+| Variable                                                              | Default                              | Description                                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| <span id="indexd_postgres_password">`INDEXD_POSTGRES_PASSWORD`</span> | none, required                       | Password of the `indexd` user in the indexer's own PostgreSQL. `zen/indexd.yml` repeats it under `database.password`. |
+| <span id="indexd_image">`INDEXD_IMAGE`</span>                         | `ghcr.io/siafoundation/indexd:0.6.5` | The indexd image to run, for example one built with a higher host availability assumption for Zen's small host pool.  |

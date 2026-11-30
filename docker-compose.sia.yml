@@ -1,85 +1,25 @@
-# Local Sia indexer stack for Sluby.
+# indexd on the sia zen testnet, with its own postgresql, for trying sluby
+# without a sia.storage account. start it together with the sluby stack so
+# the backend reaches it as http://indexd:9982:
 #
-# Runs:
-#   - indexd   (Sia Foundation's indexer; admin UI :9980, app API :9982)
-#   - postgres (dedicated DB for indexd; NOT the app database)
+#   docker compose -f docker-compose.yml -f docker-compose.sia.yml up -d
 #
-# Not re-verified end to end in this release: the images below are pinned to
-# the versions current when it was written (indexd 0.6.0, walletd 2.15.2,
-# cpuminer master of 2026-07-21), and the setup steps were written for
-# earlier indexd builds. Check them against the indexd README.
-#
-# Upgrading from the PostgreSQL 16 version of this file: the database now
-# lives in the indexd-pgdata-18 volume. Dump the old one first
-# (pg_dump from the 16 container) and restore it into the new one.
-#
-# Why a separate compose file?
-#   Keeps the Sia infrastructure decoupled from the Sluby app's own
-#   postgres/redis stack. Bring this up/down independently.
-#
-# First-time setup (run these commands in order in your terminal):
-#
-#   1. Ensure INDEXD_POSTGRES_PASSWORD is set in .env (any strong string).
-#
-#   2. Start ONLY the postgres service for indexd:
-#        docker compose -f docker-compose.sia.yml up -d indexd-postgres
-#
-#   3. Run the interactive config wizard:
-#        docker compose -f docker-compose.sia.yml run --rm -it \
-#            --entrypoint /usr/bin/indexd indexd config
-#
-#      Prompts and the answers for this setup:
-#        * Data directory: keep default (/data)
-#        * Admin API password: pick one (write it down, you'll use it in the UI)
-#        * advertiseURL: http://localhost:9982
-#        * Network: zen  (free testnet; `mainnet` requires real Siacoin)
-#        * Advanced DB settings:
-#            host: indexd-postgres
-#            port: 5432
-#            user: indexd
-#            password: (the value of INDEXD_POSTGRES_PASSWORD in .env)
-#            database: indexd
-#            SSL mode: disable
-#        * Recovery phrase: say "no" when asked if you have one → wizard
-#          generates a fresh 12-word phrase. Save it. This is the indexd
-#          wallet's seed, separate from app recovery phrases.
-#
-#   4. Start the indexer daemon:
-#        docker compose -f docker-compose.sia.yml up -d indexd
-#
-#   5. Tail logs and wait for chain sync:
-#        docker compose -f docker-compose.sia.yml logs -f indexd
-#
-#   6. Open the admin UI in a browser: http://localhost:9980
-#      Log in with the admin password from step 3.
-#
-# After indexd is synced, connect sluby to it (approve in the admin ui):
-#   npm run connect-indexer --workspace=backend -- http://localhost:9982
-#
-# Funding for actual uploads:
-#   - Zen testnet requires Siacoin to form storage contracts with hosts.
-#   - Options: run SiaFoundation/cpuminer against the indexd wallet, or
-#     find a public Zen testnet faucet. Until contracts are formed, uploads
-#     will fail; the /auth/connect + register flow still works without coins.
+# the setup steps are in docs/content/docs/self-hosting/zen-testnet.mdx
+# (https://docs.sluby.app/self-hosting/zen-testnet).
 
 services:
   indexd-postgres:
-    # indexd requires PostgreSQL 18
+    # indexd requires postgresql 18
     image: postgres:18-alpine
-    container_name: sia-indexd-postgres
     restart: unless-stopped
     shm_size: 128mb
     environment:
       POSTGRES_USER: indexd
-      POSTGRES_PASSWORD: ${INDEXD_POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${INDEXD_POSTGRES_PASSWORD:?set INDEXD_POSTGRES_PASSWORD in .env}
       POSTGRES_DB: indexd
     volumes:
       # postgres 18 keeps its data under a versioned dir inside this path
-      - indexd-pgdata-18:/var/lib/postgresql
-    ports:
-      # Expose on a host port that doesn't conflict with other projects.
-      # Container-to-container traffic uses the service name + 5432 regardless.
-      - '127.0.0.1:5435:5432'
+      - indexd-pgdata:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U indexd -d indexd']
       interval: 5s
@@ -87,61 +27,27 @@ services:
       retries: 10
 
   indexd:
-    image: ghcr.io/siafoundation/indexd:0.6.0
-    container_name: sia-indexd
+    # INDEXD_IMAGE swaps in an indexd built with a higher host availability
+    # assumption, which zen's small host pool can need (see the guide)
+    image: ${INDEXD_IMAGE:-ghcr.io/siafoundation/indexd:0.6.5}
     restart: unless-stopped
     depends_on:
       indexd-postgres:
         condition: service_healthy
+    # instant sync starts from a checkpoint the explorer vouches for instead
+    # of replaying the whole chain, so the node is usable in minutes
+    command: ['-instant']
     ports:
-      # Admin UI + admin API (password-protected). Exposed only on localhost.
+      # admin ui and api, password protected. localhost only
       - '127.0.0.1:9980:9980/tcp'
-      # Syncer (p2p, public). Needed to sync the Sia chain.
+      # peer to peer syncer, public so other nodes can reach it
       - '9981:9981/tcp'
-      # Application API (what our backend's SDK connects to).
+      # application api: the browser opens it to approve the connection
       - '127.0.0.1:9982:9982/tcp'
     volumes:
       - indexd-data:/data
-
-  # walletd runs alongside indexd just so we have something that exposes the
-  # walletd API cpuminer expects (block templates + block broadcast). Blocks
-  # that cpuminer mines pay out to indexd's wallet address and propagate to
-  # indexd over the Zen testnet p2p network.
-  walletd:
-    image: ghcr.io/siafoundation/walletd:2.15.2
-    container_name: sia-walletd
-    restart: unless-stopped
-    ports:
-      - '127.0.0.1:19980:9980/tcp'
-      - '19981:9981/tcp'
-    environment:
-      WALLETD_API_PASSWORD: ${WALLETD_API_PASSWORD:-1234}
-    command: ['-network=zen']
-    volumes:
-      - walletd-data:/data
-
-  # Single-threaded CPU miner for Zen testnet. Connects to walletd's API,
-  # mines blocks paying out to MINER_ADDRESS (= indexd's wallet address).
-  cpuminer:
-    # cpuminer has no releases; this is master as of 2026-07-21
-    image: ghcr.io/siafoundation/cpuminer:master@sha256:2ac294702f61257757cd04a3c6b57e1bb18749c527b550a21cb5f00146353479
-    container_name: sia-cpuminer
-    restart: unless-stopped
-    depends_on:
-      - walletd
-    environment:
-      WALLETD_API_PASSWORD: ${WALLETD_API_PASSWORD:-1234}
-    # MINER_ADDRESS must be set in .env to indexd's wallet address
-    # (fetch via: curl -u :ADMIN_PASSWORD http://127.0.0.1:9980/api/wallet).
-    command:
-      [
-        '--address=${MINER_ADDRESS}',
-        '--api=http://walletd:9980/api',
-        '--password=${WALLETD_API_PASSWORD:-1234}',
-        '--threads=8',
-      ]
+      - ./zen/indexd.yml:/data/indexd.yml:ro
 
 volumes:
-  indexd-pgdata-18:
+  indexd-pgdata:
   indexd-data:
-  walletd-data:
