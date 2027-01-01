@@ -18,7 +18,7 @@ ARG SIA_STORAGE_NATIVE=
 
 # rust 1.99.0, pinned by digest so the same source always meets the same
 # toolchain
-FROM rust:1.99.0-trixie@sha256:6ff07edce8775d0f64be7aba9197229407301bddf2054d62c27b541a6238a181 AS sia-native-arm64
+FROM rust:1.101.0-trixie@sha256:5acc77a1b13f4770295cabb9bec92ad15fea1f773af2e468a26af954b2fb31be AS sia-native-arm64
 ARG SIA_SDK_RS_COMMIT
 WORKDIR /src
 RUN git init -q . \
